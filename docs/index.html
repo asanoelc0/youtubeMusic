@@ -201,6 +201,29 @@
     border-radius: 8px;
   }
   #exportBar button:disabled { opacity: 0.5; }
+  #exportAllBar {
+    padding: 0 16px 10px;
+  }
+  #exportAllBar button {
+    width: 100%;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  #exportAllBar button:disabled { opacity: 0.5; }
+  #copyExportBtn {
+    margin-top: 6px;
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
   #exportPanel {
     padding: 0 16px 12px;
   }
@@ -268,10 +291,14 @@
     <button id="exportItemsBtn" disabled>このプレイリストをコピー</button>
     <button id="exportPlaylistsBtn" disabled>一覧をコピー</button>
   </div>
+  <div id="exportAllBar">
+    <button id="exportAllBtn" disabled>全プレイリストの曲をまとめて読み取る</button>
+  </div>
 
   <div id="exportPanel" hidden>
     <p id="exportHint"></p>
     <textarea id="exportText" readonly></textarea>
+    <button id="copyExportBtn">この内容をコピー</button>
   </div>
 
   <div id="list"></div>
