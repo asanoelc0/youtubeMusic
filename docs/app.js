@@ -1,4 +1,4 @@
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 
 const STORAGE_KEYS = {
   token: "ytm_access_token",
@@ -25,6 +25,8 @@ const exportPlaylistsBtn = document.getElementById("exportPlaylistsBtn");
 const exportPanel = document.getElementById("exportPanel");
 const exportHint = document.getElementById("exportHint");
 const exportText = document.getElementById("exportText");
+const exportAllBtn = document.getElementById("exportAllBtn");
+const copyExportBtn = document.getElementById("copyExportBtn");
 
 let sortable = null;
 let originalOrder = [];
@@ -80,6 +82,7 @@ function showLoggedOut(message) {
   exportText.value = "";
   exportItemsBtn.disabled = true;
   exportPlaylistsBtn.disabled = true;
+  exportAllBtn.disabled = true;
   appView.hidden = true;
   loginView.hidden = false;
   loginError.textContent = message || "";
@@ -388,6 +391,7 @@ async function loadPlaylists() {
     const playlists = await fetchPlaylists();
     allPlaylists = playlists;
     exportPlaylistsBtn.disabled = !playlists.length;
+    exportAllBtn.disabled = !playlists.length;
     playlists.forEach((p) => {
       const opt = document.createElement("option");
       opt.value = p.id;
@@ -504,6 +508,74 @@ exportPlaylistsBtn.addEventListener("click", () => {
     playlistCount: allPlaylists.length,
     playlists: allPlaylists.map((p) => ({ id: p.id, title: p.title, itemCount: p.count })),
   });
+});
+
+// 全プレイリストの曲をまとめて取得して書き出す。
+// playlistItems.list は50曲ごとに1ユニットなので、45プレイリスト程度なら合計50ユニット前後で済む。
+// 通信を挟むとiOSでは自動コピーが拒否されるため、表示後に「この内容をコピー」を押してもらう。
+exportAllBtn.addEventListener("click", async () => {
+  if (!allPlaylists.length) return;
+  exportAllBtn.disabled = true;
+  const playlists = [];
+  try {
+    for (let i = 0; i < allPlaylists.length; i++) {
+      const p = allPlaylists[i];
+      setStatus(`全曲を読み取り中... (${i + 1}/${allPlaylists.length}) ${p.title}`);
+      const items = await fetchPlaylistItems(p.id);
+      playlists.push({
+        id: p.id,
+        title: p.title,
+        itemCount: items.length,
+        items: items.map((item, index) => ({
+          position: index,
+          title: item.title,
+          channel: item.channel,
+          videoId: item.videoId,
+        })),
+      });
+    }
+  } catch (err) {
+    setStatus(`読み取りに失敗しました: ${err.message}`);
+    exportAllBtn.disabled = false;
+    return;
+  }
+  const trackCount = playlists.reduce((sum, p) => sum + p.itemCount, 0);
+  const json = JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    playlistCount: playlists.length,
+    trackCount,
+    playlists,
+  }, null, 2);
+  exportPanel.hidden = false;
+  exportText.value = json;
+  exportHint.textContent = `${playlists.length}個のプレイリスト・${trackCount}曲を読み取りました。下の「この内容をコピー」を押してください。`;
+  setStatus(`全曲の読み取りが完了しました (${playlists.length}個・${trackCount}曲)`);
+  exportAllBtn.disabled = false;
+  exportPanel.scrollIntoView({ behavior: "smooth" });
+});
+
+// ボタンを押した操作の中で直接コピーするので、iOSでもコピーできる
+copyExportBtn.addEventListener("click", () => {
+  const text = exportText.value;
+  if (!text) return;
+  const fallback = () => {
+    exportText.focus();
+    exportText.select();
+    try {
+      document.execCommand("copy");
+      exportHint.textContent = "クリップボードにコピーしました。";
+    } catch (e) {
+      exportHint.textContent = "自動コピーできなかったので、枠内を長押しして選択してください。";
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => { exportHint.textContent = "クリップボードにコピーしました。"; },
+      fallback
+    );
+  } else {
+    fallback();
+  }
 });
 
 saveBtn.addEventListener("click", async () => {
