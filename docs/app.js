@@ -1,4 +1,4 @@
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.7.0";
 
 const STORAGE_KEYS = {
   token: "ytm_access_token",
@@ -199,6 +199,9 @@ function fetchPlaylistItems(playlistId) {
       videoId: item.contentDetails.videoId,
       title: snippet.title,
       channel: snippet.videoOwnerChannelTitle || "",
+      // プレイリストに追加した日時(UTC)。動画の公開日は contentDetails.videoPublishedAt で、これとは別物。
+      // YouTube側に追加日時が残っていない曲では、動画の公開日時などが代わりに入ることがある。
+      addedAt: snippet.publishedAt || "",
       thumbnail: snippet.thumbnails && snippet.thumbnails.default ? snippet.thumbnails.default.url : "",
     };
   });
@@ -489,6 +492,7 @@ exportItemsBtn.addEventListener("click", () => {
       title: item.title,
       channel: item.channel,
       videoId: item.videoId,
+      addedAt: item.addedAt,
       playlistItemId: item.playlistItemId,
     };
   });
@@ -531,6 +535,7 @@ exportAllBtn.addEventListener("click", async () => {
           title: item.title,
           channel: item.channel,
           videoId: item.videoId,
+          addedAt: item.addedAt,
         })),
       });
     }
