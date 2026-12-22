@@ -1,4 +1,4 @@
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.8.0";
 
 const STORAGE_KEYS = {
   token: "ytm_access_token",
@@ -27,6 +27,7 @@ const exportHint = document.getElementById("exportHint");
 const exportText = document.getElementById("exportText");
 const exportAllBtn = document.getElementById("exportAllBtn");
 const copyExportBtn = document.getElementById("copyExportBtn");
+const shareExportBtn = document.getElementById("shareExportBtn");
 
 let sortable = null;
 let originalOrder = [];
@@ -553,11 +554,49 @@ exportAllBtn.addEventListener("click", async () => {
   }, null, 2);
   exportPanel.hidden = false;
   exportText.value = json;
-  exportHint.textContent = `${playlists.length}個のプレイリスト・${trackCount}曲を読み取りました。下の「この内容をコピー」を押してください。`;
+  exportHint.textContent = `${playlists.length}個のプレイリスト・${trackCount}曲を読み取りました。下の「ファイルとして保存」か「この内容をコピー」を押してください。`;
   setStatus(`全曲の読み取りが完了しました (${playlists.length}個・${trackCount}曲)`);
   exportAllBtn.disabled = false;
   exportPanel.scrollIntoView({ behavior: "smooth" });
 });
+
+// 全曲分のJSONは長すぎてチャットなどに貼り付けられないことがあるため、ファイルとしても渡せるようにする。
+// スマホでは共有シートを開き(iPhoneなら「"ファイル"に保存」を選べる)、使えない環境ではダウンロードする。
+// .json は共有や添付を受け付けないアプリがあるので、中身はJSONのまま .txt にしている。
+function downloadFile(file) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  exportHint.textContent = `${file.name} をダウンロードしました。`;
+}
+
+// 更新直後に古い index.html がキャッシュから開かれると、このボタンはまだ存在しない
+if (shareExportBtn) {
+  shareExportBtn.addEventListener("click", async () => {
+    const text = exportText.value;
+    if (!text) return;
+    const stamp = new Date().toLocaleString("sv-SE").replace(/:/g, "").replace(" ", "-");
+    const file = new File([text], `youtube-music-${stamp}.txt`, { type: "text/plain" });
+
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (!isTouch || !navigator.canShare || !navigator.canShare({ files: [file] })) {
+      downloadFile(file);
+      return;
+    }
+    try {
+      await navigator.share({ files: [file] });
+      exportHint.textContent = `${file.name} を書き出しました。`;
+    } catch (err) {
+      // 共有シートを閉じただけのときは何もしない
+      if (err.name !== "AbortError") downloadFile(file);
+    }
+  });
+}
 
 // ボタンを押した操作の中で直接コピーするので、iOSでもコピーできる
 copyExportBtn.addEventListener("click", () => {

@@ -214,7 +214,7 @@
     border-radius: 8px;
   }
   #exportAllBar button:disabled { opacity: 0.5; }
-  #copyExportBtn {
+  #copyExportBtn, #shareExportBtn {
     margin-top: 6px;
     width: 100%;
     background: var(--accent);
@@ -298,6 +298,7 @@
   <div id="exportPanel" hidden>
     <p id="exportHint"></p>
     <textarea id="exportText" readonly></textarea>
+    <button id="shareExportBtn">ファイルとして保存</button>
     <button id="copyExportBtn">この内容をコピー</button>
   </div>
 
@@ -309,7 +310,7 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=1.8.0"></script>
 
 </body>
 </html>
