@@ -214,6 +214,51 @@
     border-radius: 8px;
   }
   #exportAllBar button:disabled { opacity: 0.5; }
+  #splitBar { padding: 0 16px 10px; }
+  #splitOpenBtn, #splitRunBtn {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+  }
+  #splitRunBtn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  #splitOpenBtn:disabled, #splitRunBtn:disabled { opacity: 0.5; }
+  #splitPanel {
+    margin-top: 8px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  #splitPanel label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #splitPanel input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  #splitPreview {
+    margin: 0 0 10px;
+    font-size: 13px;
+    white-space: pre-line;
+  }
   #copyExportBtn, #shareExportBtn {
     margin-top: 6px;
     width: 100%;
@@ -302,6 +347,19 @@
     <button id="copyExportBtn">この内容をコピー</button>
   </div>
 
+  <div id="splitBar" hidden>
+    <button id="splitOpenBtn">追加日で3つに分ける</button>
+    <div id="splitPanel" hidden>
+      <label>1つ目の名前<input id="splitName1" type="text" maxlength="150"></label>
+      <label>1つ目はこの日まで<input id="splitEnd1" type="date"></label>
+      <label>2つ目の名前<input id="splitName2" type="text" maxlength="150"></label>
+      <label>2つ目はこの日まで<input id="splitEnd2" type="date"></label>
+      <label>3つ目の名前（それ以降）<input id="splitName3" type="text" maxlength="150"></label>
+      <p id="splitPreview"></p>
+      <button id="splitRunBtn" disabled>この内容で作成する</button>
+    </div>
+  </div>
+
   <div id="list"></div>
 
   <footer>
@@ -310,7 +368,8 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=1.8.0"></script>
+<script src="split.js?v=1.9.0"></script>
+<script src="app.js?v=1.9.0"></script>
 
 </body>
 </html>
