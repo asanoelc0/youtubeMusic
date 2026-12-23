@@ -1,4 +1,4 @@
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1";
 
 const STORAGE_KEYS = {
   token: "ytm_access_token",
@@ -84,7 +84,6 @@ function showLoggedOut(message) {
   exportItemsBtn.disabled = true;
   exportPlaylistsBtn.disabled = true;
   exportAllBtn.disabled = true;
-  resetSplit();
   appView.hidden = true;
   loginView.hidden = false;
   loginError.textContent = message || "";
@@ -434,7 +433,6 @@ async function loadPlaylistItems(playlistId, doneMessage) {
     currentItems = items;
     exportItemsBtn.disabled = false;
     renderItems(items);
-    resetSplit();
     setStatus(doneMessage || `${items.length}曲。ハンドル(☰)をドラッグして並び替えできます`);
     return true;
   } catch (err) {
@@ -455,7 +453,6 @@ playlistSelect.addEventListener("change", () => {
     currentItems = [];
     exportItemsBtn.disabled = true;
     saveBtn.disabled = true;
-    resetSplit();
     setStatus("プレイリストを選んでください");
     return;
   }
