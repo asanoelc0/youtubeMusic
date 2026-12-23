@@ -214,6 +214,57 @@
     border-radius: 8px;
   }
   #exportAllBar button:disabled { opacity: 0.5; }
+  #planBar { padding: 0 16px 10px; }
+  #planBar button {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+  }
+  #planBar button:disabled { opacity: 0.5; }
+  #planBar #planRunBtn {
+    margin-bottom: 6px;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  #planPanel {
+    margin-top: 8px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  #planTitle {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #planNames label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #planNames input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  #planMessage {
+    margin: 0 0 10px;
+    font-size: 13px;
+    white-space: pre-line;
+  }
   #copyExportBtn, #shareExportBtn {
     margin-top: 6px;
     width: 100%;
@@ -302,6 +353,18 @@
     <button id="copyExportBtn">この内容をコピー</button>
   </div>
 
+  <div id="planBar">
+    <button id="planOpenBtn">作業ファイルを読み込む</button>
+    <input id="planFile" type="file" hidden>
+    <div id="planPanel" hidden>
+      <p id="planTitle"></p>
+      <div id="planNames"></div>
+      <p id="planMessage"></p>
+      <button id="planRunBtn">この内容で実行する</button>
+      <button id="planCloseBtn">閉じる</button>
+    </div>
+  </div>
+
   <div id="list"></div>
 
   <footer>
@@ -310,7 +373,8 @@
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=1.9.1"></script>
+<script src="plan.js?v=1.10.0"></script>
+<script src="app.js?v=1.10.0"></script>
 
 </body>
 </html>
